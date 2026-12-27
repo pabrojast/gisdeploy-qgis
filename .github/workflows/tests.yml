@@ -15,6 +15,10 @@ jobs:
       - run: python -m pip install pytest
       - run: python -m pytest -q tests
       - run: python scripts/update_translations.py --check
+      - name: Security scan of the package (what plugins.qgis.org runs on every upload)
+        run: |
+          python -m pip install "bandit~=1.9" "detect-secrets~=1.5"
+          scripts/security_scan.sh
 
   qgis4:
     # QGIS 4 (Qt6) with the official PyQt5 -> PyQt6 migration checker.

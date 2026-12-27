@@ -11,7 +11,6 @@ from __future__ import annotations
 import configparser
 import json
 import os
-import ssl
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -72,8 +71,7 @@ USER_AGENT = f"GISDeploy-QGIS/{_plugin_version()} (+https://gisdeploy.com)"
 
 
 class UrllibTransport(Transport):
-    def __init__(self, verify_tls: bool = True, user_agent: str = USER_AGENT):
-        self._context = None if verify_tls else ssl._create_unverified_context()
+    def __init__(self, user_agent: str = USER_AGENT):
         self._user_agent = user_agent
 
     def request(self, method, url, headers=None, body=None, timeout=60.0):
@@ -82,7 +80,9 @@ class UrllibTransport(Transport):
         for key, value in (headers or {}).items():
             request.add_header(key, value)
         try:
-            opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=self._context))
+            # urllib's default HTTPS handler verifies the certificate and the host
+            # name. There is deliberately no switch to turn that off.
+            opener = urllib.request.build_opener(NoRedirect())
             with opener.open(request, timeout=timeout) as response:
                 return TransportResponse(
                     status=response.status,

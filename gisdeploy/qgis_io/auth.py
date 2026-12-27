@@ -7,7 +7,9 @@ from ..core.security import clean_url, validate_token
 
 SETTINGS_URL = "gisdeploy/baseUrl"
 SETTINGS_AUTHCFG = "gisdeploy/authcfg"
-LEGACY_TOKEN = "gisdeploy/token"
+# Settings key under which 0.1.0 kept the token in plain text. It is only ever
+# removed, never read or written.
+SETTINGS_LEGACY_PLAINTEXT = "gisdeploy/token"
 DEFAULT_URL = "https://gisdeploy.com"
 
 
@@ -25,7 +27,7 @@ def saved_connection(settings=None):
         settings = _qgis()[2]
     # Previously persisted plaintext may already have been copied to projects or
     # backups. Remove it; reconnect with a newly issued token instead of reviving it.
-    settings.remove(LEGACY_TOKEN)
+    settings.remove(SETTINGS_LEGACY_PLAINTEXT)
     settings.sync()
     try:
         url = clean_url(settings.value(SETTINGS_URL, DEFAULT_URL, type=str))
@@ -71,7 +73,7 @@ def save_connection(url, token, manager=None, config_factory=None, settings=None
     # them. Rotation/revocation is performed in GISDeploy and QGIS Auth settings.
     settings.setValue(SETTINGS_URL, url)
     settings.setValue(SETTINGS_AUTHCFG, config.id())
-    settings.remove(LEGACY_TOKEN)
+    settings.remove(SETTINGS_LEGACY_PLAINTEXT)
     settings.sync()
     return config.id()
 
