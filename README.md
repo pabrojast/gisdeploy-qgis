@@ -36,7 +36,8 @@ revision is restored automatically and keeps serving.
 ## Install
 
 - **QGIS Plugin Manager**: *Plugins → Manage and Install Plugins*, search for
-  GISDeploy.
+  GISDeploy. The plugin is listed there from version 0.2.1, once the QGIS
+  reviewers approve it; until it appears, use one of the ZIP options below.
 - **From GISDeploy**: open *Dashboard → QGIS & API → Connect QGIS*, download
   the plugin ZIP, then in QGIS choose *Plugins → Manage and Install Plugins →
   Install from ZIP* and select the archive without extracting it.
