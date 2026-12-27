@@ -142,6 +142,19 @@ def test_transport_identifies_the_plugin_instead_of_python_urllib():
     assert sent.get_header("Authorization") == "Bearer x"
 
 
+def test_transport_has_no_switch_to_skip_tls_verification():
+    # A token travels in every request, and plugins.qgis.org blocks packages that
+    # can build an unverified SSL context (Bandit B323).
+    import inspect
+    assert list(inspect.signature(UrllibTransport).parameters) == ["user_agent"]
+    with patch("urllib.request.build_opener") as opener:
+        opener.return_value.open.return_value.__enter__.return_value.status = 200
+        UrllibTransport().request("GET", "https://gisdeploy.test")
+    # Only the redirect guard is passed: HTTPS goes through urllib's default,
+    # certificate-verifying handler.
+    assert [type(handler) for handler in opener.call_args[0]] == [NoRedirect]
+
+
 def test_api_bearer_is_only_a_header_and_redirects_never_forward_it():
     class RecordingTransport:
         def request(self, method, url, headers, timeout):
