@@ -47,6 +47,9 @@ def test_links_point_to_the_public_plugin_repository():
         assert re.match(r"^https://[^\s]+$", general[key]), key
     assert general["tracker"].startswith(general["repository"])
     assert "geodeploy" not in general["repository"]
+    # plugins.qgis.org rejects a homepage that is not a page describing the plugin
+    # (the product landing page does not count); the README in the repository does.
+    assert general["homepage"] == general["repository"] + "#readme"
 
 
 def test_about_declares_the_external_paid_service():

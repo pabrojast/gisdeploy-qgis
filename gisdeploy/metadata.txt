@@ -22,7 +22,7 @@ changelog=0.2.0
     - Credentials stored in the QGIS encrypted authentication database
 repository=https://github.com/pabrojast/gisdeploy-qgis
 tracker=https://github.com/pabrojast/gisdeploy-qgis/issues
-homepage=https://gisdeploy.com
+homepage=https://github.com/pabrojast/gisdeploy-qgis#readme
 tags=web,webmap,webgis,publishing,cloud,sharing,wms,wmts
 category=Web
 icon=ui/icons/gisdeploy.svg
