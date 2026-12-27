@@ -5,7 +5,10 @@ import os
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "gisdeploy")
-REQUIRED = ("name", "qgisMinimumVersion", "description", "about", "version", "author", "email", "repository")
+# PLUGIN_REQUIRED_METADATA in the validator of plugins.qgis.org (QGIS-Plugins-Website,
+# qgis-app/plugins/validator.py).
+REQUIRED = ("name", "description", "version", "qgisMinimumVersion", "author", "email", "about", "tracker",
+            "repository")
 
 
 def _metadata():
@@ -22,8 +25,22 @@ def _version(value):
 
 def test_required_fields_present():
     general = _metadata()
-    for key in REQUIRED + ("tracker", "homepage", "tags", "icon", "changelog"):
+    for key in REQUIRED + ("homepage", "tags", "icon", "changelog"):
         assert general.get(key, "").strip(), key
+    assert "/" not in general["author"]  # the validator refuses slashes in the author name
+
+
+def test_metadata_parses_the_way_the_repository_reads_it():
+    # The server uses ConfigParser with its default interpolation, so a stray "%"
+    # in any value (a changelog line, for instance) makes the upload fail.
+    parser = configparser.ConfigParser()
+    parser.optionxform = str
+    with open(os.path.join(ROOT, "metadata.txt"), encoding="utf-8") as handle:
+        parser.read_file(handle)
+    server_side = dict(parser.items("general"))
+    assert server_side == dict(_metadata())
+    assert server_side["experimental"] in ("True", "False")
+    assert server_side["deprecated"] in ("True", "False")
 
 
 def test_mandatory_files_exist():

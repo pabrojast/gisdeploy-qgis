@@ -112,7 +112,14 @@ URIs, authentication); `gisdeploy/ui/` is the dock and dialogs.
 python3 -m pytest -q tests                                        # unit tests
 python3 scripts/update_translations.py --check                    # .ts current and complete
 QT_QPA_PLATFORM=offscreen python3 scripts/smoke_headless.py       # loads the plugin in QGIS
+scripts/security_scan.sh                                          # Bandit and detect-secrets on the package
 ```
+
+Every upload to the official QGIS plugin repository is scanned with Bandit and
+detect-secrets, and a finding blocks the version
+([security scanning](https://plugins.qgis.org/docs/security-scanning)).
+`scripts/security_scan.sh` runs both on the zip that `scripts/package.sh`
+builds; it needs `pip install "bandit~=1.9" "detect-secrets~=1.5"`.
 
 `scripts/e2e_live.py` runs the whole flow against a live GISDeploy server with
 a test token; see its docstring.
